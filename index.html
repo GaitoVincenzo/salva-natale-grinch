@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Salva il Natale dal Grinch</title><style>*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:linear-gradient(#081826,#14532d);color:#fff;overflow:hidden;height:100dvh}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;font-weight:800;text-shadow:0 2px 4px #000;z-index:2;font-size:15px}#panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,25,20,.6);text-align:center;padding:20px;z-index:3}button{font-size:20px;font-weight:800;padding:14px 28px;border:0;border-radius:999px;background:#e63946;color:#fff;cursor:pointer}</style></head><body><div id="hud"><span>⭐ Punteggio: <b id="score">0</b></span><span>🌊 Ondata: <b id="wave">1</b></span><span>🎁 Regali: <b id="gifts">5</b></span></div><canvas id="c"></canvas><div id="panel"><h1>🎄 Salva il Natale dal Grinch</h1><p>Il Grinch vuole rubare i regali! Tocca o clicca per colpirlo con palle di neve ❄️. Con la tastiera muovi il mirino con le frecce e spara con Spazio. Sopravvivi alle ondate!</p><button id="start">▶ Start</button></div><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H,run=false,score=0,wave=1,gifts=5,grinch=[],balls=[],snow=[],timer=0,spawn=0,aim={x:200,y:200};
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',size);size();
+for(let i=0;i<90;i++)snow.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,s:.4+Math.random()});
+function upd(){scoreEl.textContent=score;waveEl.textContent=wave;giftsEl.textContent=gifts}
+const scoreEl=document.getElementById('score'),waveEl=document.getElementById('wave'),giftsEl=document.getElementById('gifts');
+function reset(){score=0;wave=1;gifts=5;grinch=[];balls=[];timer=0;spawn=0;upd()}
+function over(){run=false;const p=document.getElementById('panel');p.style.display='flex';p.querySelector('h1').textContent='💚 Game Over! Punteggio: '+score;document.getElementById('start').textContent='↻ Ricomincia'}
+document.getElementById('start').onclick=e=>{e.stopPropagation();document.getElementById('panel').style.display='none';reset();run=true};
+function shoot(tx,ty){if(!run)return;const sx=W/2,sy=H-70,a=Math.atan2(ty-sy,tx-sx);balls.push({x:sx,y:sy,vx:Math.cos(a)*11,vy:Math.sin(a)*11})}
+cv.addEventListener('pointerdown',e=>{aim={x:e.clientX,y:e.clientY};shoot(e.clientX,e.clientY)});
+cv.addEventListener('pointermove',e=>aim={x:e.clientX,y:e.clientY});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')aim.x-=28;if(e.key==='ArrowRight')aim.x+=28;if(e.key==='ArrowUp')aim.y-=28;if(e.key==='ArrowDown')aim.y+=28;if(e.key===' ')shoot(aim.x,aim.y)});
+function loop(){requestAnimationFrame(loop);x.clearRect(0,0,W,H);x.fillStyle='#fff';snow.forEach(s=>{s.y+=s.s;if(s.y>H)s.y=0;x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()});
+x.font='54px serif';x.textAlign='center';for(let i=0;i<gifts;i++)x.fillText('🎁',70+i*64,H-28);x.fillText('🎄',W-60,H-34);x.font='48px serif';x.fillText('🧑‍🎄',W/2,H-66);
+if(!run)return;timer++;spawn--;
+if(timer>60*22){timer=0;wave++;upd()}
+if(spawn<=0){spawn=Math.max(28,95-wave*9);grinch.push({x:50+Math.random()*(W-100),y:-40,v:.8+wave*.22+Math.random()*.5,hp:1+Math.floor(wave/3),wob:Math.random()*7})}
+grinch=grinch.filter(g=>{g.y+=g.v;g.x+=Math.sin(timer/18+g.wob)*1.6;x.font='56px serif';x.fillText('💚',g.x,g.y);x.font='30px serif';x.fillText('😈',g.x,g.y-34);
+if(g.y>H-90){gifts--;upd();if(gifts<=0)over();return false}return true});
+balls=balls.filter(b=>{b.x+=b.vx;b.y+=b.vy;x.font='28px serif';x.fillText('❄️',b.x,b.y);let hit=false;
+grinch=grinch.filter(g=>{if(Math.hypot(b.x-g.x,b.y-g.y)<46){hit=true;g.hp--;if(g.hp<=0){score+=50*wave;upd();return false}}return true});
+return !hit&&b.y>-30&&b.x>-30&&b.x<W+30});
+x.strokeStyle='#ffd166';x.lineWidth=3;x.beginPath();x.arc(aim.x,aim.y,18,0,7);x.stroke();x.beginPath();x.moveTo(aim.x-26,aim.y);x.lineTo(aim.x+26,aim.y);x.moveTo(aim.x,aim.y-26);x.lineTo(aim.x,aim.y+26);x.stroke()}
+loop();
+</script></body></html>
